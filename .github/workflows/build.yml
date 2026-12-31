@@ -1,0 +1,25 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - run: unzip -o UrsaAi.zip
+      - name: Add the AI engine
+        working-directory: UrsaAi
+        run: |
+          npm pack @wllama/wllama@2.3.7
+          tar xzf wllama-wllama-2.3.7.tgz
+          cp -r package/esm app/src/main/assets/wllama
+      - run: gradle assembleDebug
+        working-directory: UrsaAi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UrsaAi-apk
+          path: UrsaAi/app/build/outputs/apk/debug/app-debug.apk
+          
